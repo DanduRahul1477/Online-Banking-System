@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | Horizon Online Bank</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+<!-- Top Navbar -->
+<nav class="navbar navbar-dark bank-navbar sticky-top px-3">
+    <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-light btn-sm d-lg-none" id="sidebarToggle" type="button">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        <a class="navbar-brand bank-brand d-flex align-items-center gap-2 mb-0" href="/dashboard.html">
+            <i class="bi bi-bank2"></i>
+            <span>Horizon Online Bank</span>
+        </a>
+    </div>
+    <div class="d-flex align-items-center gap-3 text-white">
+        <span class="small d-none sm-inline d-md-inline">
+            <i class="bi bi-person-circle me-1"></i><span id="navUserName">Customer</span>
+        </span>
+        <button class="btn btn-light text-primary btn-sm fw-semibold" onclick="AuthSession.logout()">
+            <i class="bi bi-box-arrow-right me-1"></i>Logout
+        </button>
+    </div>
+</nav>
+
+<div class="dashboard-wrapper">
+    <!-- Sidebar -->
+    <aside class="bank-sidebar p-3" id="customerSidebar">
+        <div class="small text-uppercase text-muted fw-semibold px-3 mb-2">Customer Menu</div>
+        <nav class="nav flex-column">
+            <a class="nav-link active" data-section="overviewSection"><i class="bi bi-speedometer2"></i>Overview &amp; Accounts</a>
+            <a class="nav-link" data-section="depositWithdrawSection"><i class="bi bi-cash-stack"></i>Deposit &amp; Withdraw</a>
+            <a class="nav-link" data-section="transferSection"><i class="bi bi-send"></i>Fund Transfer</a>
+            <a class="nav-link" data-section="beneficiariesSection"><i class="bi bi-people"></i>Beneficiaries</a>
+            <a class="nav-link" data-section="historySection"><i class="bi bi-clock-history"></i>Transactions &amp; Statement</a>
+            <a class="nav-link" data-section="profileSection"><i class="bi bi-person-gear"></i>Profile &amp; Settings</a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <!-- 1. OVERVIEW SECTION -->
+        <section id="overviewSection" class="dashboard-section">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <h4 class="fw-bold mb-0">Account Overview</h4>
+                    <p class="text-muted small mb-0">Real-time balances, bank account details, and recent activity</p>
+                </div>
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#newAccountModal">
+                    <i class="bi bi-plus-circle me-1"></i>Open New Account
+                </button>
+            </div>
+
+            <!-- Total Balance + Quick Actions -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-5">
+                    <div class="balance-card p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="small text-uppercase opacity-75">Total Combined Balance</span>
+                                <i class="bi bi-shield-check fs-4"></i>
+                            </div>
+                            <h2 class="fw-bold display-6 mb-1" id="totalBalanceValue">₹0.00</h2>
+                            <div class="small opacity-75" id="primaryAccountHint">Loading accounts...</div>
+                        </div>
+                        <div class="d-flex gap-2 mt-4">
+                            <button class="btn btn-light text-primary btn-sm fw-semibold" onclick="switchSection('depositWithdrawSection')">
+                                <i class="bi bi-arrow-down-circle me-1"></i>Deposit / Withdraw
+                            </button>
+                            <button class="btn btn-outline-light btn-sm fw-semibold" onclick="switchSection('transferSection')">
+                                <i class="bi bi-send me-1"></i>Transfer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="bank-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Check Specific Account Balance</h6>
+                            <button class="btn btn-outline-primary btn-sm" onclick="refreshAllCustomerData()">
+                                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                            </button>
+                        </div>
+                        <div class="row g-2 align-items-end mb-3">
+                            <div class="col-sm-8">
+                                <label class="form-label small fw-semibold">Select Account</label>
+                                <select id="balanceCheckSelect" class="form-select"></select>
+                            </div>
+                            <div class="col-sm-4">
+                                <button class="btn btn-primary w-100" id="checkBalanceBtn">Check Balance</button>
+                            </div>
+                        </div>
+                        <div id="balanceEnquiryResult" class="p-3 bg-light rounded border small text-muted">
+                            Select an account and click <strong>Check Balance</strong> to verify live ledger balance.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bank Account Cards -->
+            <h6 class="fw-bold text-uppercase text-muted small mb-3">Your Bank Accounts</h6>
+            <div class="row g-3 mb-4" id="accountCardsContainer"></div>
+
+            <!-- Recent Transactions -->
+            <div class="bank-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Recent Transactions</h6>
+                    <button class="btn btn-link btn-sm text-decoration-none p-0" onclick="switchSection('historySection')">
+                        View Full History <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date &amp; Time</th>
+                                <th>Account</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th class="text-end">Amount</th>
+                                <th class="text-end">Balance After</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentTransactionsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. DEPOSIT & WITHDRAW SECTION -->
+        <section id="depositWithdrawSection" class="dashboard-section d-none">
+            <h4 class="fw-bold mb-1">Deposit &amp; Withdraw Funds</h4>
+            <p class="text-muted small mb-4">Perform instant real-time deposits and withdrawals on your active accounts</p>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="bank-card p-4">
+                        <h5 class="fw-bold text-success mb-3"><i class="bi bi-arrow-down-circle me-2"></i>Deposit Money</h5>
+                        <form id="depositForm">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Target Account</label>
+                                <select id="depositAccount" class="form-select account-select" required></select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Amount (₹)</label>
+                                <input type="number" id="depositAmount" class="form-control" min="1" step="0.01" placeholder="e.g. 5000.00" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Description</label>
+                                <input type="text" id="depositDesc" class="form-control" placeholder="e.g. Salary / Cash Deposit">
+                            </div>
+                            <button type="submit" class="btn btn-success w-100 fw-semibold">Confirm Deposit</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="bank-card p-4">
+                        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-arrow-up-circle me-2"></i>Withdraw Money</h5>
+                        <form id="withdrawForm">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Source Account</label>
+                                <select id="withdrawAccount" class="form-select account-select" required></select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Amount (₹)</label>
+                                <input type="number" id="withdrawAmount" class="form-control" min="1" step="0.01" placeholder="e.g. 1000.00" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Description</label>
+                                <input type="text" id="withdrawDesc" class="form-control" placeholder="e.g. ATM / Personal Expense">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 fw-semibold">Confirm Withdrawal</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. FUND TRANSFER SECTION -->
+        <section id="transferSection" class="dashboard-section d-none">
+            <h4 class="fw-bold mb-1">Fund Transfer</h4>
+            <p class="text-muted small mb-4">Transfer money securely to another bank account in real time</p>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="bank-card p-4">
+                        <form id="transferForm">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">From Account</label>
+                                <select id="transferFromAccount" class="form-select account-select" required></select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Quick Pick Saved Beneficiary (Optional)</label>
+                                <select id="transferBeneficiaryPick" class="form-select">
+                                    <option value="">-- Enter account number manually --</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Destination Account Number</label>
+                                <input type="text" id="transferToAccount" class="form-control account-chip" placeholder="e.g. 100112345678" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Transfer Amount (₹)</label>
+                                <input type="number" id="transferAmount" class="form-control" min="1" step="0.01" placeholder="e.g. 2500.00" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Remarks / Note</label>
+                                <input type="text" id="transferDesc" class="form-control" placeholder="e.g. Rent / Invoice Payment">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                                <i class="bi bi-send-check me-2"></i>Send Money Now
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="bank-card p-4 bg-light">
+                        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-shield-lock me-2"></i>Transfer Safeguards</h6>
+                        <ul class="small text-muted d-grid gap-2 mb-0 ps-3">
+                            <li>Both source and destination accounts must be <strong>ACTIVE</strong>.</li>
+                            <li>Transfers execute inside an ACID database transaction with row locking.</li>
+                            <li>Instant ledger entries are recorded for both sender and recipient.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. BENEFICIARIES SECTION -->
+        <section id="beneficiariesSection" class="dashboard-section d-none">
+            <h4 class="fw-bold mb-1">Saved Beneficiaries</h4>
+            <p class="text-muted small mb-4">Save frequent recipients for quick and error-free transfers</p>
+
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="bank-card p-4">
+                        <h6 class="fw-bold mb-3">Add New Beneficiary</h6>
+                        <form id="beneficiaryForm">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Beneficiary Name *</label>
+                                <input type="text" id="benName" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Account Number *</label>
+                                <input type="text" id="benAccount" class="form-control account-chip" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Bank Name</label>
+                                <input type="text" id="benBank" class="form-control" value="Horizon Online Bank">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">IFSC Code</label>
+                                <input type="text" id="benIfsc" class="form-control" value="OBS0001001">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Nickname</label>
+                                <input type="text" id="benNickname" class="form-control" placeholder="e.g. Mom / Landlord">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 fw-semibold">Save Beneficiary</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="bank-card p-4">
+                        <h6 class="fw-bold mb-3">Beneficiary Directory</h6>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Account Number</th>
+                                        <th>Bank / IFSC</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="beneficiariesTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. TRANSACTION HISTORY & STATEMENT SECTION -->
+        <section id="historySection" class="dashboard-section d-none">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <h4 class="fw-bold mb-0">Transaction History &amp; Statement</h4>
+                    <p class="text-muted small mb-0">Filter transactions and download your official statement</p>
+                </div>
+                <div class="d-flex gap-2 no-print">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+                        <i class="bi bi-printer me-1"></i>Print
+                    </button>
+                    <button class="btn btn-primary btn-sm" id="downloadStatementBtn">
+                        <i class="bi bi-download me-1"></i>Download CSV Statement
+                    </button>
+                </div>
+            </div>
+
+            <div class="bank-card p-3 mb-3 no-print">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Filter by Account</label>
+                        <select id="historyAccountFilter" class="form-select">
+                            <option value="">All My Accounts</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Transaction Type</label>
+                        <select id="historyTypeFilter" class="form-select">
+                            <option value="">All Types</option>
+                            <option value="DEPOSIT">Deposit</option>
+                            <option value="WITHDRAWAL">Withdrawal</option>
+                            <option value="TRANSFER_OUT">Transfer Out</option>
+                            <option value="TRANSFER_IN">Transfer In</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary w-100" id="applyHistoryFilterBtn">Apply Filter</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bank-card p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Date &amp; Time</th>
+                                <th>Account</th>
+                                <th>Type</th>
+                                <th>Counterparty</th>
+                                <th>Description</th>
+                                <th class="text-end">Amount</th>
+                                <th class="text-end">Balance After</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fullHistoryBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. PROFILE SECTION -->
+        <section id="profileSection" class="dashboard-section d-none">
+            <h4 class="fw-bold mb-1">My Profile &amp; Personal Details</h4>
+            <p class="text-muted small mb-4">View and keep your contact information up to date</p>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="bank-card p-4">
+                        <form id="profileForm">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Full Name *</label>
+                                    <input type="text" id="profFullName" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Email (Read-Only)</label>
+                                    <input type="email" id="profEmail" class="form-control bg-light" readonly>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Phone Number *</label>
+                                    <input type="text" id="profPhone" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Date of Birth</label>
+                                    <input type="date" id="profDob" class="form-control">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Address</label>
+                                    <input type="text" id="profAddress" class="form-control">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary mt-4 fw-semibold">Update Personal Details</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="bank-card p-4">
+                        <h6 class="fw-bold mb-3">Customer Summary</h6>
+                        <div class="small d-grid gap-2">
+                            <div class="d-flex justify-content-between"><span class="text-muted">Customer ID:</span><strong id="profId">-</strong></div>
+                            <div class="d-flex justify-content-between"><span class="text-muted">Profile Status:</span><span id="profStatus">-</span></div>
+                            <div class="d-flex justify-content-between"><span class="text-muted">Total Accounts:</span><strong id="profAccountCount">0</strong></div>
+                            <div class="d-flex justify-content-between"><span class="text-muted">Member Since:</span><strong id="profCreatedAt">-</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Open New Account Modal -->
+<div class="modal fade" id="newAccountModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Open Additional Bank Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="newAccountForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Account Type</label>
+                        <select id="newAccountType" class="form-select">
+                            <option value="SAVINGS">Savings Account</option>
+                            <option value="CURRENT">Current Account</option>
+                            <option value="FIXED_DEPOSIT">Fixed Deposit Account</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Initial Deposit (₹, optional)</label>
+                        <input type="number" id="newAccountDeposit" class="form-control" min="0" step="0.01" value="0.00">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Branch Name</label>
+                        <input type="text" id="newAccountBranch" class="form-control" value="Main Digital Branch">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/customer-dashboard.js"></script>
+</body>
+</html>

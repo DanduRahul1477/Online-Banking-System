@@ -1,0 +1,210 @@
+:root {
+    --bank-primary: #0d47a1;
+    --bank-primary-light: #1565c0;
+    --bank-accent: #1e88e5;
+    --bank-bg: #f4f7fb;
+    --bank-surface: #ffffff;
+    --bank-border: #e2e8f0;
+    --bank-text: #1e293b;
+    --bank-muted: #64748b;
+}
+
+body {
+    background-color: var(--bank-bg);
+    color: var(--bank-text);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    min-height: 100vh;
+}
+
+/* Navbar */
+.bank-navbar {
+    background: linear-gradient(90deg, var(--bank-primary) 0%, var(--bank-primary-light) 100%);
+    box-shadow: 0 2px 10px rgba(13, 71, 161, 0.18);
+}
+
+.bank-brand {
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, #0b3982 0%, #1565c0 55%, #1e88e5 100%);
+    color: #ffffff;
+    padding: 4.5rem 0;
+}
+
+.hero-card {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 1rem;
+}
+
+/* Dashboard Layout */
+.dashboard-wrapper {
+    display: flex;
+    min-height: calc(100vh - 58px);
+}
+
+.bank-sidebar {
+    width: 260px;
+    background-color: var(--bank-surface);
+    border-right: 1px solid var(--bank-border);
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+}
+
+.bank-sidebar .nav-link {
+    color: var(--bank-text);
+    font-weight: 500;
+    padding: 0.78rem 1.15rem;
+    border-radius: 0.6rem;
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.bank-sidebar .nav-link:hover {
+    background-color: #eef4ff;
+    color: var(--bank-primary);
+}
+
+.bank-sidebar .nav-link.active {
+    background: linear-gradient(90deg, var(--bank-primary) 0%, var(--bank-primary-light) 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(13, 71, 161, 0.2);
+}
+
+.dashboard-main {
+    flex-grow: 1;
+    padding: 1.75rem;
+    overflow-x: hidden;
+}
+
+/* Cards */
+.bank-card {
+    background-color: var(--bank-surface);
+    border: 1px solid var(--bank-border);
+    border-radius: 0.9rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.balance-card {
+    background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 10px 24px rgba(13, 71, 161, 0.22);
+}
+
+.stat-card {
+    border-left: 4px solid var(--bank-primary);
+}
+
+.stat-card.stat-success {
+    border-left-color: #16a34a;
+}
+
+.stat-card.stat-warning {
+    border-left-color: #d97706;
+}
+
+.stat-card.stat-info {
+    border-left-color: #0284c7;
+}
+
+.stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+/* Badges */
+.badge-active {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.badge-blocked {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.badge-closed {
+    background-color: #e2e8f0;
+    color: #334155;
+}
+
+/* Tables */
+.table th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--bank-muted);
+    font-weight: 600;
+    background-color: #f8fafc;
+}
+
+.account-chip {
+    font-family: 'Consolas', 'Courier New', monospace;
+    letter-spacing: 0.8px;
+}
+
+/* Auth Pages */
+.auth-container {
+    min-height: calc(100vh - 58px);
+    display: flex;
+    align-items: center;
+    padding: 2rem 0;
+}
+
+/* Toast Container */
+.toast-container-fixed {
+    position: fixed;
+    top: 72px;
+    right: 20px;
+    z-index: 1080;
+    min-width: 300px;
+    max-width: 420px;
+}
+
+/* Responsive Sidebar */
+@media (max-width: 991.98px) {
+    .bank-sidebar {
+        position: fixed;
+        top: 56px;
+        left: 0;
+        bottom: 0;
+        z-index: 1045;
+        transform: translateX(-100%);
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .bank-sidebar.show {
+        transform: translateX(0);
+    }
+
+    .dashboard-main {
+        padding: 1.1rem;
+    }
+}
+
+@media print {
+    .bank-navbar,
+    .bank-sidebar,
+    .no-print {
+        display: none !important;
+    }
+
+    .dashboard-main {
+        padding: 0;
+    }
+}
